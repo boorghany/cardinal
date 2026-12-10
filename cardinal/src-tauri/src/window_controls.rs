@@ -1,5 +1,6 @@
 use crate::commands::SearchState;
-use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{ActivationPolicy, AppHandle, Emitter, Manager, Runtime, WebviewWindow};
 use tracing::{error, info, warn};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -7,6 +8,47 @@ pub enum WindowToggle {
     Hidden,
     Shown,
     Failed,
+}
+
+/// Modified by Boorghany: when the tray icon is enabled, the Dock icon is shown only while the
+/// window is visible and removed once it is hidden.
+static DOCK_FOLLOWS_WINDOW: AtomicBool = AtomicBool::new(false);
+
+pub fn set_dock_follows_window(enabled: bool) {
+    DOCK_FOLLOWS_WINDOW.store(enabled, Ordering::SeqCst);
+}
+
+fn set_dock_policy<R: Runtime>(window: &WebviewWindow<R>, policy: ActivationPolicy) {
+    if !DOCK_FOLLOWS_WINDOW.load(Ordering::SeqCst) {
+        return;
+    }
+    let apply = |app: AppHandle<R>, policy: ActivationPolicy| {
+        let app_for_main = app.clone();
+        if let Err(err) = app.run_on_main_thread(move || {
+            if let Err(err) = app_for_main.set_activation_policy(policy) {
+                error!(?err, "Failed to set activation policy");
+            }
+        }) {
+            error!(?err, "Failed to dispatch activation policy change");
+        }
+    };
+
+    let app = window.app_handle().clone();
+    if matches!(policy, ActivationPolicy::Accessory) {
+        // Changing the policy while Cardinal is still the active app makes the menu bar jump.
+        // Wait until focus has moved on, and skip the change if the window came back meanwhile.
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            let still_hidden = app
+                .get_webview_window("main")
+                .is_none_or(|w| !w.is_visible().unwrap_or(false));
+            if still_hidden {
+                apply(app, ActivationPolicy::Accessory);
+            }
+        });
+    } else {
+        apply(app, policy);
+    }
 }
 
 /// Modified by Boorghany: make the window follow the user to the active desktop (Space) instead of
@@ -36,6 +78,7 @@ fn move_window_to_active_space<R: Runtime>(_window: &WebviewWindow<R>) {}
 
 pub fn activate_window<R: Runtime>(window: &WebviewWindow<R>) {
     move_window_to_active_space(window);
+    set_dock_policy(window, ActivationPolicy::Regular);
     if let Ok(true) = window.is_minimized()
         && let Err(err) = window.unminimize()
     {
@@ -58,6 +101,7 @@ pub fn hide_window<R: Runtime>(window: &WebviewWindow<R>) -> bool {
         error!(?err, "Failed to hide window");
         return false;
     }
+    set_dock_policy(window, ActivationPolicy::Accessory);
     true
 }
 

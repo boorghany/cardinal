@@ -6,7 +6,10 @@ use crate::{
     },
     search_activity,
     sort::{SortEntry, SortStatePayload, sort_entries},
-    window_controls::{activate_main_window_impl, hide_main_window_impl, toggle_main_window_impl},
+    window_controls::{
+        activate_main_window_impl, hide_main_window_impl, set_dock_follows_window,
+        toggle_main_window_impl,
+    },
 };
 use anyhow::{Result, anyhow};
 use base64::{Engine as _, engine::general_purpose};
@@ -482,16 +485,12 @@ pub async fn toggle_main_window(app: AppHandle) {
 
 #[tauri::command]
 pub async fn set_tray_activation_policy(app: AppHandle, enabled: bool) {
-    // With the tray icon enabled the Dock icon is hidden for good (menu-bar only). The policy is
-    // set once and never toggled with window visibility: toggling made the menu-bar icons flicker.
+    // With the tray icon enabled, the Dock icon follows window visibility (see window_controls):
+    // visible while the window is shown, removed once it is hidden.
+    set_dock_follows_window(enabled);
     let app_handle = app.clone();
     if let Err(e) = app.run_on_main_thread(move || {
-        let policy = if enabled {
-            ActivationPolicy::Accessory
-        } else {
-            ActivationPolicy::Regular
-        };
-        if let Err(e) = app_handle.set_activation_policy(policy) {
+        if let Err(e) = app_handle.set_activation_policy(ActivationPolicy::Regular) {
             error!("Failed to set activation policy: {e:?}");
         }
         activate_main_window_impl(&app_handle);
