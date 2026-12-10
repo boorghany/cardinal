@@ -7,6 +7,7 @@ import {
   type QuickLookKeydownPayload,
 } from '../runtime/tauriEventRuntime';
 import { hasModifierKey } from '../utils/keyboard';
+import { openPreferences } from '../utils/openPreferences';
 import { openResultPath } from '../utils/openResultPath';
 import { useStableEvent } from './useStableEvent';
 
@@ -62,6 +63,14 @@ export function useAppHotkeys({
     if (key === 'f') {
       event.preventDefault();
       focusAndSelectSearchInput();
+      return true;
+    }
+
+    // Modified by Boorghany: the app has no menu bar when the Dock icon is hidden, so Cmd+, is
+    // handled here to open Preferences.
+    if (key === ',') {
+      event.preventDefault();
+      openPreferences();
       return true;
     }
 

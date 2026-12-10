@@ -4,6 +4,7 @@ import { Menu, MenuItem, PredefinedMenuItem } from '@tauri-apps/api/menu';
 import { TrayIcon, type TrayIconOptions } from '@tauri-apps/api/tray';
 import i18n from './i18n/config';
 import { QUICK_LAUNCH_SHORTCUT } from './utils/globalShortcuts';
+import { openPreferences } from './utils/openPreferences';
 
 const TRAY_ID = 'cardinal.tray';
 
@@ -51,9 +52,20 @@ async function createTray(): Promise<void> {
       void activateMainWindow();
     },
   });
+  // Modified by Boorghany: with no Dock icon the app has no menu bar of its own, so Preferences
+  // must be reachable from the tray menu.
+  const preferencesItem = await MenuItem.new({
+    id: 'tray.preferences',
+    text: i18n.t('menu.preferences'),
+    accelerator: 'CmdOrCtrl+,',
+    action: () => {
+      void activateMainWindow().then(() => openPreferences());
+    },
+  });
   const menu = await Menu.new({
     items: [
       openItem,
+      preferencesItem,
       await PredefinedMenuItem.new({ item: 'Separator' }),
       await PredefinedMenuItem.new({ item: 'Quit', text: i18n.t('tray.quit') }),
     ],
