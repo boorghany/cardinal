@@ -382,6 +382,12 @@ describe('useAppPreferences', () => {
       expect(mockedSetTrayEnabled).toHaveBeenCalledWith(true);
     });
 
+    act(() => {
+      result.current.setTrayIconEnabled(false);
+    });
+    await waitFor(() => {
+      expect(mockedSetTrayEnabled).toHaveBeenCalledWith(false);
+    });
     mockedSetTrayEnabled.mockClear();
     mockedPersistTrayIconEnabled.mockClear();
 
@@ -401,9 +407,9 @@ describe('useAppPreferences', () => {
     });
 
     await waitFor(() => {
-      expect(mockedSetTrayEnabled).toHaveBeenCalledWith(false);
+      expect(mockedSetTrayEnabled).toHaveBeenCalledWith(true);
     });
-    expect(mockedPersistTrayIconEnabled).toHaveBeenCalledWith(false);
+    expect(mockedPersistTrayIconEnabled).toHaveBeenCalledWith(true);
     expect(mockedPersistThemePreference).toHaveBeenCalledWith('system');
     expect(mockedApplyThemePreference).toHaveBeenCalledWith('system');
     expect(changeLanguage).toHaveBeenCalledWith('fr-FR');

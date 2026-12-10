@@ -7,6 +7,12 @@ import { openPreferences } from './utils/openPreferences';
 
 const HELP_UPDATES_URL = 'https://github.com/cardisoft/cardinal/releases';
 
+const ABOUT_MODIFICATION_NOTICE = [
+  'Modified by Ahmad Boorghany, based on the open-source Cardinal by cardisoft.',
+  'Changes: optional hide-after-open, open results with Enter, tray icon opens the window on left click.',
+  'Questions? Message me on LinkedIn: https://www.linkedin.com/in/ahmad-boorghany/',
+].join('\n');
+
 let menuInitPromise: Promise<void> | null = null;
 
 export function initializeAppMenu(): Promise<void> {
@@ -20,7 +26,15 @@ export function initializeAppMenu(): Promise<void> {
 async function buildAppMenu(): Promise<void> {
   const name = (await getName().catch(() => null)) ?? 'Cardinal';
   const aboutItem = await PredefinedMenuItem.new({
-    item: { About: null },
+    item: {
+      About: {
+        comments: ABOUT_MODIFICATION_NOTICE,
+        credits: ABOUT_MODIFICATION_NOTICE,
+        copyright: 'Cardinal \u00a9 cardisoft (MIT License)',
+        website: 'https://github.com/boorghany/cardinal',
+        websiteLabel: 'github.com/boorghany/cardinal',
+      },
+    },
     text: i18n.t('menu.about', { appName: name }),
   });
   const preferencesItem = await MenuItem.new({

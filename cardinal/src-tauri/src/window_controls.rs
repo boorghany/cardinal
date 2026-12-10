@@ -9,7 +9,33 @@ pub enum WindowToggle {
     Failed,
 }
 
+/// Modified by Boorghany: make the window follow the user to the active desktop (Space) instead of
+/// letting macOS jump back to the desktop where the window was last shown.
+#[cfg(target_os = "macos")]
+fn move_window_to_active_space<R: Runtime>(window: &WebviewWindow<R>) {
+    use objc2_app_kit::{NSWindow, NSWindowCollectionBehavior};
+
+    let Ok(ns_window_ptr) = window.ns_window() else {
+        return;
+    };
+    let address = ns_window_ptr as usize;
+    if let Err(err) = window.run_on_main_thread(move || {
+        // SAFETY: the pointer comes from this live window and is used on the main thread only.
+        let ns_window = unsafe { &*(address as *const NSWindow) };
+        let mut behavior = ns_window.collectionBehavior();
+        behavior.remove(NSWindowCollectionBehavior::CanJoinAllSpaces);
+        behavior.insert(NSWindowCollectionBehavior::MoveToActiveSpace);
+        ns_window.setCollectionBehavior(behavior);
+    }) {
+        error!(?err, "Failed to update window collection behavior");
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn move_window_to_active_space<R: Runtime>(_window: &WebviewWindow<R>) {}
+
 pub fn activate_window<R: Runtime>(window: &WebviewWindow<R>) {
+    move_window_to_active_space(window);
     if let Ok(true) = window.is_minimized()
         && let Err(err) = window.unminimize()
     {

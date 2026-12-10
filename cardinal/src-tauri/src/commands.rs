@@ -438,14 +438,14 @@ pub fn set_watch_config(
 
 #[tauri::command]
 pub async fn open_in_finder(path: String) {
-    if let Err(e) = Command::new("open").arg("-R").arg(&path).spawn() {
+    if let Err(e) = Command::new("open").arg("-R").arg("--").arg(&path).spawn() {
         error!("Failed to reveal path in Finder: {e}");
     }
 }
 
 #[tauri::command]
 pub async fn open_path(path: String) {
-    if let Err(e) = Command::new("open").arg(&path).spawn() {
+    if let Err(e) = Command::new("open").arg("--").arg(&path).spawn() {
         error!("Failed to open path: {e}");
     }
 }
@@ -482,6 +482,8 @@ pub async fn toggle_main_window(app: AppHandle) {
 
 #[tauri::command]
 pub async fn set_tray_activation_policy(app: AppHandle, enabled: bool) {
+    // With the tray icon enabled the Dock icon is hidden for good (menu-bar only). The policy is
+    // set once and never toggled with window visibility: toggling made the menu-bar icons flicker.
     let app_handle = app.clone();
     if let Err(e) = app.run_on_main_thread(move || {
         let policy = if enabled {

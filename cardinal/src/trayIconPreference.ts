@@ -1,17 +1,18 @@
 const TRAY_ICON_ENABLED_STORAGE_KEY = 'cardinal.trayIconEnabled';
 
+// Modified by Boorghany: the tray icon is on by default so that the app stays reachable from
+// the menu bar once its Dock icon is hidden together with the window.
 export const getStoredTrayIconEnabled = (): boolean => {
-  const stored = window.localStorage.getItem(TRAY_ICON_ENABLED_STORAGE_KEY);
-  return stored === 'true';
+  try {
+    return window.localStorage.getItem(TRAY_ICON_ENABLED_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
 };
 
 export const persistTrayIconEnabled = (enabled: boolean): void => {
   try {
-    if (enabled) {
-      window.localStorage.setItem(TRAY_ICON_ENABLED_STORAGE_KEY, 'true');
-    } else {
-      window.localStorage.removeItem(TRAY_ICON_ENABLED_STORAGE_KEY);
-    }
+    window.localStorage.setItem(TRAY_ICON_ENABLED_STORAGE_KEY, enabled ? 'true' : 'false');
   } catch {
     // Ignore storage failures.
   }

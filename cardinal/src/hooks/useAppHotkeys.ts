@@ -106,6 +106,18 @@ export function useAppHotkeys({
       return false;
     }
 
+    // Modified by Boorghany: open the selected rows with Enter (keyboard-only workflow).
+    if (event.key === 'Enter' && !hasModifierKey(event, { includeShift: false })) {
+      if (selectedPaths.length === 0) {
+        return false;
+      }
+      event.preventDefault();
+      if (!event.repeat) {
+        selectedPaths.forEach((path) => openResultPath(path));
+      }
+      return true;
+    }
+
     const isSpaceKey = event.code === 'Space' || event.key === ' ';
     if (isSpaceKey) {
       if (event.repeat || !selectedIndicesRef.current.length) {

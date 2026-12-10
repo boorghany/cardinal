@@ -60,9 +60,24 @@ async function createTray(): Promise<void> {
   });
   const options: TrayIconOptions = {
     id: TRAY_ID,
-    tooltip: 'Cardinal',
+    tooltip: 'Cardinal Prime',
     icon: (await defaultWindowIcon()) ?? undefined,
-    menu,
+    // Modified by Boorghany: the menu is deliberately NOT attached to the tray icon. On macOS an
+    // attached menu opens on left click no matter what, so the menu is popped up by hand on right
+    // click, and left click opens the window directly.
+    showMenuOnLeftClick: false,
+    action: (event) => {
+      if (event.type !== 'Click' || event.buttonState !== 'Up') {
+        return;
+      }
+      if (event.button === 'Left') {
+        void activateMainWindow();
+      } else if (event.button === 'Right') {
+        void menu.popup().catch((error) => {
+          console.error('Failed to show tray menu', error);
+        });
+      }
+    },
   };
 
   trayIcon = await TrayIcon.new(options);

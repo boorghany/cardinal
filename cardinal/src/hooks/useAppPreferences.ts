@@ -137,7 +137,7 @@ export function useAppPreferences({
   );
 
   const handleResetPreferences = useCallback(() => {
-    setTrayIconEnabled(false);
+    setTrayIconEnabled(true);
     persistThemePreference('system');
     applyThemePreference('system');
     const nextLanguage = getBrowserLanguage();

@@ -9,6 +9,13 @@
   <img src="doc/pub/UI.gif" alt="Cardinal UI preview" width="720">
 </div>
 
+> **Cardinal Prime** is a fork of [cardisoft/cardinal](https://github.com/cardisoft/cardinal) modified by Ahmad Boorghany (MIT License).
+> Changes: optional "hide window after opening a file", open selected results with Enter (keyboard-only workflow),
+> the app lives in the menu bar only (no Dock icon): left-clicking the menu-bar icon opens the window directly and right click shows the menu; the tray icon is on by default,
+> and a separate app name and bundle id (`com.boorghany.cardinalprime`) so it can coexist with the original.
+>
+> Questions? Message me on [LinkedIn](https://www.linkedin.com/in/ahmad-boorghany/).
+
 ---
 
 [English](README.md) · [Español](doc/pub/README.es-ES.md) · [한국어](doc/pub/README.ko-KR.md) · [Русский](doc/pub/README.ru-RU.md) · [简体中文](doc/pub/README.zh-CN.md) · [繁體中文](doc/pub/README.zh-TW.md) · [Português](doc/pub/README.pt-BR.md) · [Italiano](doc/pub/README.it-IT.md) · [日本語](doc/pub/README.ja-JP.md) · [Français](doc/pub/README.fr-FR.md) · [Deutsch](doc/pub/README.de-DE.md) · [Українська](doc/pub/README.uk-UA.md) · [العربية](doc/pub/README.ar-SA.md) · [हिन्दी](doc/pub/README.hi-IN.md) · [Türkçe](doc/pub/README.tr-TR.md)
